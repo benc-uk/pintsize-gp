@@ -11,7 +11,9 @@ A single-player, top-down racer built as a one-prompt AI experiment. Race three 
 
 ## The experiment
 
-Could I get a playable game out of a single prompt without picking an engine, writing any code or supplying the artwork? I gave GitHub Copilot CLI the following brief, typos and all:
+One reason I ran this experiment was to try **GPT Astra 6.3** (`gpt-6.3-astra`), the AI model I used in GitHub Copilot CLI. I wanted to see how it would handle a whole game rather than an isolated coding task. A racer gave me a test I could feel on the first bend: would the boat handle differently from the 4x4?
+
+I also wanted to see how far a single prompt would get me. I didn't pick an engine, write any code or supply the artwork. Here's the original brief, typos and all:
 
 > i want you to develop a game, it can be in any languae or framework it's a 2d top down racer baed on the megadrive game "micro machines" I'll send you a reference video
 >
