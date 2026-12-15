@@ -1,6 +1,6 @@
 # Pintsize GP
 
-**[Play in your browser](https://benc-uk.github.io/pintsize-gp/)** | **[Download for Windows (64-bit)](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip)**
+**[Play in your browser](https://code.benco.io/pintsize-gp/)** | **[Download for Windows (64-bit)](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip)**
 
 A single-player, top-down racer built as a one-prompt AI experiment. Race three rivals over three laps. You're in red. Your best times stay on your device.
 
