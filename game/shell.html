@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <title>$GODOT_PROJECT_NAME</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { margin: 0; overflow: hidden; background: #100e2b; color: #fff9de; font: bold 16px monospace; }
+    canvas { display: block; outline: 0; image-rendering: pixelated; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #100e2b; }
+    h1 { margin: 0 0 20px; font: italic 900 42px system-ui,sans-serif; text-shadow: -2px 4px #3761b4; }
+    b { color: #ffdf3b; }
+    progress { accent-color: #ffdf3b; width: 100%; }
+    p { max-width: 36em; white-space: pre-line; line-height: 1.6; }
+  </style>
+  $GODOT_HEAD_INCLUDE
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="Pintsize GP. Left or right to choose. Enter to race. H for controls."></canvas>
+  <div id="loading">
+    <h1>PINTSIZE <b>GP</b></h1>
+    <progress aria-label="Loading"></progress>
+    <p>STARTING ENGINES...</p>
+  </div>
+  <script src="$GODOT_URL"></script>
+  <script>
+    const loading = document.getElementById("loading");
+    const progress = document.querySelector("progress");
+    const canvas = document.getElementById("canvas");
+    function failure(message) {
+      progress.remove();
+      document.querySelector("p").textContent = String(message);
+    }
+    if (location.protocol === "file:") {
+      failure("This build needs a web server. Run Play Web.cmd or serve the web folder over HTTP.");
+    } else {
+      const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+      if (missing.length) {
+        failure("Your browser needs:\n" + missing.join("\n"));
+      } else {
+        const engine = new Engine($GODOT_CONFIG);
+        engine.startGame({
+          canvas,
+          onProgress(current, total) {
+            if (total > 0) progress.value = current / total;
+          }
+        }).then(() => {
+          loading.remove();
+          canvas.focus();
+        }).catch(failure);
+      }
+    }
+  </script>
+</body>
+</html>
