@@ -11,7 +11,9 @@ A single-player, top-down racer built as a one-prompt AI experiment. Race three 
 
 ## The experiment
 
-One reason I ran this experiment was to try **GPT Astra 6.3** (`gpt-6.3-astra`), the AI model I used in GitHub Copilot CLI. I wanted to see how it would handle a whole game rather than an isolated coding task. A racer gave me a test I could feel on the first bend: would the boat handle differently from the 4x4?
+One reason I ran this experiment was to try **GPT Astra 6.3** (`gpt-6.3-astra`), the AI model I used in GitHub Copilot CLI. I wanted to see how it would handle a whole game rather than an isolated coding task.
+
+I enjoyed playing *Micro Machines* as a teenager. It seemed simple enough to tackle with a single prompt but complex enough to be a challenge, especially with a YouTube link as the main reference.
 
 I also wanted to see how far a single prompt would get me. I didn't pick an engine, write any code or supply the artwork. Here's the original brief, typos and all:
 
