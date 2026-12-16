@@ -1,6 +1,6 @@
 # Pintsize GP
 
-**[Play in your browser](https://code.benco.io/pintsize-gp/)** | **[Download for Windows (64-bit)](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip)**
+**Single-prompt edition ([v1.0.0](https://github.com/benc-uk/pintsize-gp/releases/tag/v1.0.0))** | **[Play in your browser](https://code.benco.io/pintsize-gp/)** | **[Download for Windows (64-bit)](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Windows-x64.zip)**
 
 A single-player, top-down racer built as a one-prompt AI experiment. Race three rivals over three laps. You're in red. Your best times stay on your device.
 
@@ -24,8 +24,6 @@ I also wanted to see how far a single prompt would get me. I didn't pick an engi
 > ignore 2p player just give me the boat and kitchen table levels 1 player, more than that is a stretch goal, it needs to be playable windows and web, ignore mobile, do reasrch on games of this era for inspiration, otherwise it's all over to you
 
 **One prompt got me to the first playable build.** That means one game design brief, not one model response. I also told Copilot where to save the project and asked it to carry on. The agent chose the tools, wrote the game, ran it, inspected screenshots and fixed problems along the way.
-
-After playing it, I asked for one change to the feel: about 10% more speed and much looser boats. That's the version here. The boat's bow now turns before its wake does, and the hull keeps sliding when you lift off.
 
 ### What the AI built
 
@@ -67,7 +65,7 @@ Use `-Godot` to supply the console executable path if necessary. The script runs
 godot --headless --path game --script res://tests/race_test.gd
 ```
 
-After exporting, double-click `Play Web.cmd` to serve the web build locally with Python 3. To host it elsewhere, extract the [web release](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Web.zip) on a static HTTP or HTTPS server that serves `.wasm` as `application/wasm`. GitHub Pages serves the root of the [gh-pages branch](https://github.com/benc-uk/pintsize-gp/tree/gh-pages).
+After exporting, double-click `Play Web.cmd` to serve the web build locally with Python 3. To host it elsewhere, extract the [v1.0.0 web release](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Web.zip) on a static HTTP or HTTPS server that serves `.wasm` as `application/wasm`.
 
 To regenerate the assets, use Python 3.11 with Pillow and NumPy and run `tools\pixels.py`, `tools\posters.py`, `tools\courses.py` and `tools\sound.py`. Then rebuild.
 
