@@ -26,7 +26,8 @@ try {
     Invoke-Godot --script res://tests/race_test.gd
     Invoke-Godot --export-release Windows
     Invoke-Godot --export-release Web
-    Compress-Archive -Path '..\build\web\*' -DestinationPath '..\build\Pintsize GP - Web.zip' -Force
+    Compress-Archive -Path '..\build\web\*' -DestinationPath '..\build\Pintsize-GP-Web.zip' -Force
+    Compress-Archive -LiteralPath '..\build\Pintsize GP.exe' -DestinationPath '..\build\Pintsize-GP-Windows-x64.zip' -Force
 } finally {
     Pop-Location
 }

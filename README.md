@@ -1,8 +1,13 @@
 # Pintsize GP
 
-**Single-prompt edition ([v1.0.0](https://github.com/benc-uk/pintsize-gp/releases/tag/v1.0.0))** | **[Play in your browser](https://code.benco.io/pintsize-gp/)** | **[Download for Windows (64-bit)](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Windows-x64.zip)**
+A single-player, top-down racer that began as a one-prompt AI experiment. Race three rivals over three laps. You're in red. Your best times stay on your device.
 
-A single-player, top-down racer built as a one-prompt AI experiment. Race three rivals over three laps. You're in red. Your best times stay on your device.
+| Edition | Browser | Windows (64-bit) | Self-hosting |
+| --- | --- | --- | --- |
+| [Single-prompt original (v1.0.0)](https://github.com/benc-uk/pintsize-gp/tree/single-prompt) | [Play original](https://code.benco.io/pintsize-gp/) | [Windows ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Windows-x64.zip) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Web.zip) |
+| [Latest stable release](https://github.com/benc-uk/pintsize-gp/releases/latest) | [Play latest](https://code.benco.io/pintsize-gp/latest/) | [Windows ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Web.zip) |
+
+The `single-prompt` tag preserves the original game, source and write-up. Development continues on `main`. The latest edition changes only when a new stable release is published.
 
 | Crumb Circuit | Bathtub Blitz |
 | :---: | :---: |
@@ -59,14 +64,20 @@ For Windows and web exports, install the matching Godot export templates. From t
 .\build.ps1
 ```
 
-Use `-Godot` to supply the console executable path if necessary. The script runs the driving checks and writes `build\Pintsize GP.exe`, `build\web` and a web ZIP. To run just the checks with Godot on your PATH:
+Use `-Godot` to supply the console executable path if necessary. The script runs the driving checks and writes `build\Pintsize GP.exe`, `build\web` and both release ZIPs. To run just the checks with Godot on your PATH:
 
 ```powershell
 godot --headless --path game --script res://tests/race_test.gd
 ```
 
-After exporting, double-click `Play Web.cmd` to serve the web build locally with Python 3. To host it elsewhere, extract the [v1.0.0 web release](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Web.zip) on a static HTTP or HTTPS server that serves `.wasm` as `application/wasm`.
+After exporting, double-click `Play Web.cmd` to serve the web build locally with Python 3. To host either edition elsewhere, extract its web ZIP on a static HTTP or HTTPS server that serves `.wasm` as `application/wasm`.
 
 To regenerate the assets, use Python 3.11 with Pillow and NumPy and run `tools\pixels.py`, `tools\posters.py`, `tools\courses.py` and `tools\sound.py`. Then rebuild.
+
+## Publish a new version
+
+Build the commit you want to release with `.\build.ps1`. Create a new GitHub release with a new version tag such as `v1.1.0`. Attach `build\Pintsize-GP-Windows-x64.zip` and `build\Pintsize-GP-Web.zip` before publishing it as the latest stable release.
+
+The [Pages workflow](.github/workflows/pages.yml) publishes both editions together. It checks the original v1.0.0 ZIP against its SHA-256 hash and extracts it at the original address. Only `/latest/` follows the latest stable web ZIP. Neither edition is rebuilt by Pages. To republish without a new release, run the workflow manually from `main`.
 
 Made with [Godot Engine](https://godotengine.org/). [Engine and third-party licences](https://godotengine.org/license/).
