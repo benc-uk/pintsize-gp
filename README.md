@@ -1,20 +1,24 @@
 # Pintsize GP
 
-A single-player, top-down racer that began as a one-prompt AI experiment. Race three rivals over three laps. You're in red. Your best times stay on your device.
+A single-player, top-down racer for Windows and desktop browsers. Drive a toy 4x4 through breakfast or race a powerboat round the bath. Pintsize GP started as a [one-prompt AI experiment](#the-experiment).
 
 | Edition | Browser | Windows (64-bit) | Self-hosting |
 | --- | --- | --- | --- |
 | [Single-prompt original (v1.0.0)](https://github.com/benc-uk/pintsize-gp/tree/single-prompt) | [Play original](https://code.benco.io/pintsize-gp/) | [Windows ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Windows-x64.zip) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Web.zip) |
 | [Latest stable release](https://github.com/benc-uk/pintsize-gp/releases/latest) | [Play latest](https://code.benco.io/pintsize-gp/latest/) | [Windows ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Web.zip) |
 
-The `single-prompt` tag preserves the original game, source and write-up. Development continues on `main`. The latest edition changes only when a new stable release is published.
+**Playing v1.0.0?** It opens straight on the two original circuits. Steer with Left/Right, accelerate with Up and brake with Down. The [`single-prompt` tag](https://github.com/benc-uk/pintsize-gp/tree/single-prompt) preserves that game and its write-up.
 
-See the [development roadmap](ROADMAP.md) for the proposed order of work, starting with joypad support and Time Trial.
+**Playing from `main`?** [Run the project in Godot](#run-and-build) for the mode menu, joypad support, Time Trial and a third circuit. The links above point to releases, not the latest commit.
 
-| Crumb Circuit | Bathtub Blitz |
-| :---: | :---: |
-| ![Four toy 4x4s racing past toast and a jam spill](docs/crumb-circuit.png) | ![Four powerboats leaving wakes between the buoys](docs/bathtub-blitz.png) |
-| Dodge the jam and hit the boost panels. | Turn in early and let the stern slide. |
+## Circuits on main
+
+| Crumb Circuit | Bathtub Blitz | Toast Rack Twist |
+| :---: | :---: | :---: |
+| ![Four toy 4x4s crossing a boost panel on the kitchen table](docs/crumb-circuit.png) | ![Four powerboats leaving wakes between the buoys](docs/bathtub-blitz.png) | ![The red 4x4 threading between a jam jar and a toast rack](docs/toast-rack-twist.png) |
+| Dodge the jam and hit the boost panels. | Turn in early and let the stern slide. | Watch for rolling oranges by the pancakes and on the last slalom. |
+
+All three circuits are open in both modes. The [roadmap](ROADMAP.md) covers the next steps towards a four-race Grand Prix.
 
 ## The experiment
 
@@ -30,7 +34,9 @@ I also wanted to see how far a single prompt would get me. I didn't pick an engi
 >
 > ignore 2p player just give me the boat and kitchen table levels 1 player, more than that is a stretch goal, it needs to be playable windows and web, ignore mobile, do reasrch on games of this era for inspiration, otherwise it's all over to you
 
-**One prompt got me to the first playable build.** That means one game design brief, not one model response. I also told Copilot where to save the project and asked it to carry on. The agent chose the tools, wrote the game, ran it, inspected screenshots and fixed problems along the way.
+**One prompt got me to the first playable build.** That means one game design brief, not one model response. I also told Copilot where to save the project and asked it to carry on. The agent chose the tools, wrote the game, ran it, took screenshots and fixed problems along the way.
+
+The original had Crumb Circuit and Bathtub Blitz. The new controls, solo mode and Toast Rack Twist came later, after playing the game and deciding what to tackle next.
 
 ### What the AI built
 
@@ -41,40 +47,59 @@ I also wanted to see how far a single prompt would get me. I didn't pick an engi
 
 The video identified the reference game, but the agent couldn't play the footage. It used written sources including [Retro Gamer's interview with the original designers](https://pocketmags.com/us/retro-gamer-magazine/issue-228/articles/1085764/the-evolution-of-the-original-micromachines-scale-miniatures) and [Top Gear's retrospective on Super Sprint](https://www.topgear.com/car-news/gaming/remembering-classic-games-super-sprint-1986). The layouts, artwork and music are original to Pintsize GP.
 
+## Play modes on main
+
+- **Quick Race:** three laps against three rivals. You're in red. The game records your fastest lap and best race time.
+- **Time Trial:** unlimited solo laps with the usual boosts and hazards. Drive across the start line to start the clock. Cross it again to finish one lap and start the next. A rescue voids only the current lap.
+
+The blue ghost replays your best clean lap. You can drive through it, but not through the oranges. Hiding the ghost doesn't stop recording. Time Trial saves your lap and ghost locally for each layout, separately from Quick Race.
+
+![Time Trial on Toast Rack Twist with the blue ghost ahead and a rolling orange crossing the bend](docs/time-trial.png)
+
+The cyan gates mark two splits. Green means ahead of your best lap, red means behind. Here, the red 4x4 was 0.21 seconds behind at the first gate and 0.49 seconds behind at the second.
+
 ## Controls
 
-Use a desktop browser with WebGL 2, or extract the Windows ZIP and run `Pintsize GP.exe`. No installer is needed.
+These are the bindings on `main`. Use the mouse to select menu items or adjust the stick dead zone.
 
-| Key | Action |
-| --- | --- |
-| Left / Right or A / D | Select a course or steer relative to the vehicle |
-| Enter | Start or confirm |
-| Up / W / Space | Accelerate |
-| Down / S | Brake, then reverse |
-| R | Return to the track facing the right way |
-| Esc / P | Pause, resume, restart or change course |
-| H | Show controls on the course selection screen |
-| M / F | Toggle sound / full screen |
+| Action | Keyboard | Joypad (Xbox labels) |
+| --- | --- | --- |
+| Choose a course or steer | Left / Right or A / D | Left stick or D-pad |
+| Navigate menus | Up / Down or W / S | Left stick or D-pad |
+| Start or confirm | Enter or Space | A |
+| Back | Esc | B |
+| Accelerate | X / W / Space | RT or A |
+| Brake, then reverse | Z / S | LT or B |
+| Recover on the track | R | X |
+| Pause or resume | Esc / P | Start |
+| Open Controls from the main menu, circuit picker or pause screen | H | Y |
+| Retry immediately while driving in Time Trial | T | Y |
+| Show or hide the Time Trial ghost | G | View / Select |
+| Toggle sound / full screen | M / F | LB / RB |
+
+In a browser, press a button on the pad to let the browser detect it. Squeeze the triggers partway for gentler acceleration or braking. A and B give full throttle and full braking respectively.
+
+Open **Controls** to test steering and pedals. If the car turns with the stick centred, increase the dead zone using D-pad left/right, the arrow keys or the on-screen buttons. It starts at 15% and saves automatically.
+
+Unplugging the active pad pauses the race. Reconnect and press Start, or press Enter to continue on the keyboard.
 
 ## Run and build
 
-Open `game\project.godot` in Godot 4.7.2 and press **F5**. The generated art, track data and sound are in Git, so playing from source doesn't require Python.
+For a release, use a desktop browser with WebGL 2 or extract the Windows ZIP and run `Pintsize GP.exe`. No installer is needed.
 
-For Windows and web exports, install the matching Godot export templates. From the repository root in PowerShell:
+To play the development version, open `game\project.godot` in Godot 4.7.2 and press **F5**. The art, track data and sound are in Git. You don't need Python to run the project in Godot.
+
+To export Windows and web builds, use Godot 4.7.2 with matching export templates. Close any running copy of `build\Pintsize GP.exe`, then run this from the repository root in PowerShell:
 
 ```powershell
 .\build.ps1
 ```
 
-Use `-Godot` to supply the console executable path if necessary. The script runs the driving checks and writes `build\Pintsize GP.exe`, `build\web` and both release ZIPs. To run just the checks with Godot on your PATH:
+The script runs three test suites, then writes `build\Pintsize GP.exe`, `build\web` and both ZIPs. Double-click `Play Web.cmd` to serve the web build locally with Python 3. See the [development guide](docs/development.md) for individual tests, build options and the playtest checklist.
 
-```powershell
-godot --headless --path game --script res://tests/race_test.gd
-```
+### Edit a circuit
 
-After exporting, double-click `Play Web.cmd` to serve the web build locally with Python 3. To host either edition elsewhere, extract its web ZIP on a static HTTP or HTTPS server that serves `.wasm` as `application/wasm`.
-
-To regenerate the assets, use Python 3.11 with Pillow and NumPy and run `tools\pixels.py`, `tools\posters.py`, `tools\courses.py` and `tools\sound.py`. Then rebuild.
+Edit the [circuit catalogue](game/data/circuits.json), not the generated layouts. After changing the route, run `py -3.11 .\tools\courses.py` with Pillow and NumPy available. The [circuit guide](docs/development.md#editing-circuits) explains which settings need regeneration and how to keep the artwork, racing line and records in step.
 
 ## Publish a new version
 

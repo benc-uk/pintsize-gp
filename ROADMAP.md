@@ -1,34 +1,45 @@
 # Pintsize GP development roadmap
 
-**Next release: joypad support and Time Trial on both existing circuits.** The first big goal is a four-race Grand Prix worth playing twice. Get the driving right before building a dozen tracks around it.
+**Next development task: prototype a shared camera for two local players.** Before drawing a fourth circuit, find out how much room two drivers need on a straight and in the tightest slalom.
 
-This is the proposed order of work, not a release calendar. Keep Quick Race available throughout, with every circuit unlocked on Windows and desktop browsers.
+| Status | Scope |
+| --- | --- |
+| Original release | [v1.0.0](https://github.com/benc-uk/pintsize-gp/releases/tag/v1.0.0): Crumb Circuit and Bathtub Blitz, single-player racing, keyboard and mouse. |
+| On `main` | Quick Race, Time Trial, joypad support and Toast Rack Twist. All three circuits are open in both modes. |
+| Before the next release | [Playtest a physical joypad](docs/development.md#playtest-checklist) on Windows and in a desktop browser. Simulated input covers the controls but not how they feel. |
+| First championship | Four circuits, three rival drivers, three difficulty classes. |
+
+This is the proposed order of work, not a release calendar. Keep every circuit available in Quick Race on Windows and desktop browsers.
 
 ## 1. Drive the whole game with a joypad
 
-- [ ] Map driving and menu actions per player in [main.gd](game/main.gd). Keep keyboard and mouse controls. Let each player claim a separate device so local multiplayer does not need another input rewrite.
-- [ ] Support analogue steering, D-pad steering, adjustable stick dead zones and progressive throttle and braking. [The simulation](game/race.gd) currently treats the pedals as on or off.
-- [ ] Show the relevant button prompts. Pause on disconnection and let the player reconnect or switch to keyboard.
-
-**Ready when:** a player can launch a race, drive, recover, pause, restart and change course without touching the keyboard. Test a physical pad on both platforms. Check that the 4x4 still grips and the boat still slides.
+- [x] Map driving and menu actions [per driver](game/controls.gd). Keep keyboard and mouse controls and isolate the active pad from other controllers.
+- [x] Steer with Left/Right and use X to accelerate and Z to brake or reverse. Keep WASD and Space as alternatives.
+- [x] Support analogue steering, D-pad steering, adjustable stick dead zones and [progressive throttle and braking](game/race.gd).
+- [x] Show the relevant button prompts. Pause on disconnection and let the player reconnect or switch to keyboard.
+- [ ] Playtest a physical pad on Windows and in a desktop browser. Start a race, drive, recover, pause, restart and change course without touching the keyboard. Check that the 4x4 still grips and the boat still slides.
 
 ## 2. Give solo players a time to beat
 
-- [ ] Add Time Trial alongside Quick Race. Remove rivals, keep track hazards and give the player a one-button retry.
-- [ ] Start timing at the first forward crossing of the line. Show split times and the gap to the player's best lap. A rescue invalidates that lap, not the whole session.
-- [ ] Record the best valid lap as timed positions and headings. Replay it as an optional, non-colliding ghost. Save it locally by circuit ID and layout revision, separately from Quick Race records.
-
-**First release check:** beat a ghost on each circuit, restart the game and race the new ghost. Pausing must freeze both clocks. Existing records must survive the update.
+- [x] Add Time Trial alongside Quick Race in the main menu. Remove rivals, keep track hazards and give the player a one-button retry.
+- [x] Start timing at the first forward crossing of the line. Show split times and the gap to the player's best lap. A rescue invalidates that lap, not the whole session.
+- [x] Record the best valid lap as timed positions and headings. Replay it as an optional, non-colliding ghost. Save it locally by circuit ID and layout revision, separately from Quick Race records.
+- [x] Beat a ghost on each circuit, reload the game and race the new ghost. Verify that pausing freezes both clocks and that existing Quick Race records survive.
 
 ## 3. Prove we can add layouts cheaply
 
-The game currently treats the course choice as a table-or-bath switch. A second kitchen route will expose those assumptions before we spend time drawing another environment.
+- [x] Give each circuit a stable ID, environment, route, vehicle, artwork, music and hazards. Use the [catalogue](game/data/circuits.json) in the [generator](tools/courses.py), [course loader](game/circuit.gd), [menus](game/screen.gd) and records. Carry over the two existing courses and their saved times.
+- [x] Build **Toast Rack Twist**, a tight kitchen slalom with short straights and awkward braking decisions. Reuse the scenery, not the racing line.
+- [x] Show all three routes in the picker with a minimap and separate times. Check that all four racers finish each circuit without needing a rescue.
+- [x] Add two rolling oranges to Toast Rack Twist. Give players and rivals the same bounce, use repeatable Time Trial timing and play a sound only on player impact.
 
-- [ ] Give each circuit a stable ID, environment, route, vehicle, artwork, music and hazards. Use that catalogue in the [generator](tools/courses.py), [course loader](game/circuit.gd), [menus](game/screen.gd) and records. Carry over the two existing courses and their saved times.
-- [ ] Build **Toast Rack Twist**, a tight kitchen slalom with short straights and awkward braking decisions. Reuse the scenery, not the racing line.
-- [ ] Try a shared camera with two local players on the widest and tightest bends. Learn how much space both drivers need before designing more routes.
+### Next: shared camera prototype
 
-**Ready when:** the third circuit works in both modes, has its own minimap and records, and all rivals finish without getting stuck. Adding another kitchen route should not require changing the race rules.
+- [ ] Assign two devices to two drivers and try a shared view on Crumb Circuit and Toast Rack Twist. Start with keyboard plus pad, then try two pads.
+- [ ] Compare visibility when the cars run side by side, enter a hairpin at different speeds or separate after a collision. Include a rescue and a lap-line crossing.
+- [ ] Decide how far the drivers can separate before the camera hides the next bend or makes the cars hard to read. Use that limit when designing Circuit Breaker.
+
+This is a camera experiment, not the full [head-to-head mode](#7-ship-local-head-to-head). Leave scoring and rematches until then.
 
 ## 4. Add a new environment
 
