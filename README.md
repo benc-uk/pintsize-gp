@@ -9,6 +9,8 @@ A single-player, top-down racer that began as a one-prompt AI experiment. Race t
 
 The `single-prompt` tag preserves the original game, source and write-up. Development continues on `main`. The latest edition changes only when a new stable release is published.
 
+See the [development roadmap](ROADMAP.md) for the proposed order of work, starting with joypad support and Time Trial.
+
 | Crumb Circuit | Bathtub Blitz |
 | :---: | :---: |
 | ![Four toy 4x4s racing past toast and a jam spill](docs/crumb-circuit.png) | ![Four powerboats leaving wakes between the buoys](docs/bathtub-blitz.png) |
