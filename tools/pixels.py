@@ -1,4 +1,5 @@
 """Draw the game's pixel type, title mark and vehicle atlas at their native resolution."""
+from math import cos, sin, tau
 from pathlib import Path
 from random import Random
 
@@ -57,7 +58,7 @@ def make_font():
         '<': [2, 6, 14, 30, 14, 6, 2], '^': [4, 14, 31, 4, 4, 4, 4],
         'v': [4, 4, 4, 4, 31, 14, 4], '[': [0, 4, 12, 31, 12, 4, 0],
         ']': [0, 4, 6, 31, 6, 4, 0], '*': [4, 4, 14, 31, 14, 4, 4],
-        "'": [4, 4, 8, 0, 0, 0, 0],
+        "'": [4, 4, 8, 0, 0, 0, 0], '%': [25, 26, 2, 4, 8, 11, 19],
     }
     font = Image.new('RGBA', (16*6, 8*8))
     for c, rows in letters.items():
@@ -149,6 +150,52 @@ def make_backdrop():
     im.save(ART / 'menu.png')
 
 
+def make_rolling_orange():
+    rng = Random(63)
+    pores = [(rng.randint(-27, 27), rng.random()*tau) for _ in range(128)]
+    sheet = Image.new('RGBA', (24*80, 80))
+    for i in range(24):
+        im = Image.new('RGBA', (80, 80))
+        d = ImageDraw.Draw(im)
+        phase = tau*i/24
+        y = 40 + round(23*sin(phase))
+
+        def leaf():
+            d.line((56,y,64,y-3), INK, 5)
+            d.line((56,y-1,63,y-3), '#784025', 2)
+            d.polygon([(60,y-1),(64,y-9),(71,y-12),(79,y-12),(76,y-3),
+                       (71,y+2),(65,y+3)], '#218646', INK, 2)
+            d.polygon([(63,y-3),(67,y-8),(76,y-10),(69,y-4)], '#93ec48')
+            d.line((64,y,74,y-8), '#caf969', 1)
+
+        if cos(phase) < 0:
+            leaf()
+        disc(d,40,40,32,'#b4381c',INK,2)
+        disc(d,40,38,29,'#ed5313')
+        disc(d,39,36,27,'#ff7910')
+        disc(d,37,32,22,'#ff9d0a')
+        disc(d,34,29,16,'#ffc329')
+        # Roll the peel under a fixed light, rather than spinning a flat disc.
+        for u,angle in pores:
+            if cos(phase+angle) < .18:
+                continue
+            v = round((29**2-u*u)**.5 * sin(phase+angle))
+            x,h = 40+u,40+v
+            d.point((x,h+1),'#ffdd51' if v<0 else '#ff9f23')
+            d.line((x,h,x+1,h),'#ed7412' if v<0 else '#c94a1d')
+        d.arc((14,13,65,65),194,270,'#ffe66c',3)
+        d.arc((20,18,57,55),203,235,WHITE,4)
+        disc(d,33,21,2,'#fff69f')
+        if cos(phase) >= 0:
+            disc(d,56,y,4,'#b93c16')
+            leaf()
+        else:
+            disc(d,24,80-y,3,'#e76312')
+            disc(d,24,80-y,1,'#9e311b')
+        sheet.paste(im,(i*80,0))
+    sheet.save(ART / 'rolling_orange.png')
+
+
 def make_vehicles():
     sheet = Image.new('RGBA', (160, 80))
     paints = [('#901934', '#f62f37', '#ff8668'), ('#24358e', '#316ef5', '#70dfff'),
@@ -233,3 +280,4 @@ if __name__ == '__main__':
     make_logo()
     make_backdrop()
     make_vehicles()
+    make_rolling_orange()

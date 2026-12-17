@@ -1,9 +1,10 @@
 """Original course-select illustrations."""
 from random import Random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
-from pixels import ART, CYAN, GOLD, INK, WHITE, disc, star
+import props
+from pixels import ART, CYAN, GOLD, INK, NEAREST, WHITE, disc, paste, star
 
 RED, SHINE, RUBY = '#ef2637', '#ff6350', '#a1163a'
 BLUE, GLASS = '#235596', '#369bec'
@@ -81,6 +82,14 @@ def crumb():
         disc(d,x-2,y-5,r-2,'#fff4be')
     for x,y,w in [(12,60,88),(1,74,71),(23,69,82),(35,82,76),(4,92,58),(2,99,39)]:
         p([(x,y),(x+w,y-7),(x+w-7,y-2)],WHITE)
+    truck(d)
+    for x,y,r in [(37,42,4),(179,55,6),(65,100,3),(138,25,4),(223,88,3)]:
+        star(d,x,y,r)
+    im.save(ART / 'crumb.png')
+
+
+def truck(d, mirrored=False):
+    p, l = d.polygon, d.line
     wheel(d,212,76,14)
     p([(56,42),(95,32),(149,37),(203,52),(219,67),(219,79),(144,89),(68,83)],INK)
     # Cab and roll bar.
@@ -112,7 +121,8 @@ def crumb():
     l((52,40,84,37),SHINE,2)
     d.rectangle((60,55,66,60),GOLD,INK)
     p([(102,50),(136,48),(144,69),(106,71)],WHITE)
-    p([(111,52),(131,51),(131,55),(124,68),(117,68),(124,56),(112,57)],INK)
+    seven = [(111,52),(131,51),(131,55),(124,68),(117,68),(124,56),(112,57)]
+    p([(243-x,y) for x,y in seven] if mirrored else seven,INK)
     l((102,74,143,76), '#65668d', 2)
     p([(175,59),(219,57),(221,70),(175,72)], INK)
     for x in range(192,211,4):
@@ -127,9 +137,37 @@ def crumb():
         d.arc((x-r-4,y-r-8,x+r+3,y+r-1),190,341,INK,5)
         d.arc((x-r-3,y-r-7,x+r+2,y+r-1),190,335,SHINE,2)
         wheel(d,x,y,r)
-    for x,y,r in [(37,42,4),(179,55,6),(65,100,3),(138,25,4),(223,88,3)]:
+
+
+def twist():
+    rng = Random(39)
+    im = Image.new('RGB',(256,112),'#ffad55')
+    d = ImageDraw.Draw(im)
+    for y in (15,52,89,126):
+        d.line((0,y,256,y-24),'#b85228',2)
+        d.line((0,y+2,256,y-22),'#ffdc82',2)
+        for _ in range(22):
+            x,h = rng.randrange(256),rng.randrange(4,35)+y
+            d.line((x,h-x//10,x+22,h-x//10-2),'#f28a41',2)
+    paste(im,props.towel(blue=True).resize((202,180),NEAREST),90,-46,12)
+    paste(im,props.toast_rack().resize((158,93),NEAREST),191,34,-13)
+    paste(im,props.toast().resize((88,94),NEAREST),26,15,23)
+    paste(im,props.berry().resize((39,45),NEAREST),111,12,-18)
+    d.ellipse((20,76,175,105),'#953c2e')
+    props.blob(d,rng,172,92,63,19,['#811c43','#bd1854','#ed3957'])
+    for x,y,w in [(130,74,84),(150,62,60),(117,95,115),(120,86,81),(145,80,32)]:
+        d.polygon([(x,y),(x+w,y-18),(x+14,y+4)],WHITE)
+    for _ in range(28):
+        x,y = rng.randint(153,247),rng.randint(56,104)
+        disc(d,x,y,rng.randrange(1,5),'#ed3957','#912044')
+        d.point((x-1,y-1),WHITE)
+    car,pen = props.canvas(256,112)
+    truck(pen,mirrored=True)
+    paste(im,ImageOps.mirror(car).resize((202,89),NEAREST),110,60,10)
+    paste(im,props.jam_jar().resize((64,64),NEAREST),240,96,-10)
+    for x,y,r in [(57,51,5),(179,20,5),(109,103,3),(35,69,5),(218,82,3)]:
         star(d,x,y,r)
-    im.save(ART / 'crumb.png')
+    im.save(ART / 'twist.png')
 
 
 def bubble():
@@ -217,3 +255,4 @@ def bubble():
 if __name__ == '__main__':
     crumb()
     bubble()
+    twist()

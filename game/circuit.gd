@@ -1,6 +1,12 @@
 extends RefCounted
 
+static var catalogue: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/circuits.json"))
+
+var info: Dictionary
+var quick_section: String
+var trial_section: String
 var water: bool
+var boat: bool
 var path := PackedVector2Array()
 var length: float
 var half_width: float
@@ -10,10 +16,15 @@ var boosts: Array[Vector2] = []
 var slicks: Array[Vector2] = []
 
 
-func _init(on_water: bool) -> void:
-	water = on_water
-	var file := "res://art/bath.json" if water else "res://art/table.json"
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+func _init(entry: Dictionary) -> void:
+	info = entry
+	water = info.surface == "water"
+	boat = info.vehicle == "POWERBOAT"
+	var layout := FileAccess.get_file_as_string("res://data/tracks/%s.json" % info.id).strip_edges()
+	quick_section = "quick/%s" % info.id
+	# Preserve the original trial keys and invalidate ghosts only when the layout changes.
+	trial_section = "trial/%s/%s" % [info.id, layout.sha256_text().left(16)]
+	var data: Dictionary = JSON.parse_string(layout)
 	for p in data.path:
 		path.append(Vector2(p[0], p[1]))
 	step = data.step

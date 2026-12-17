@@ -12,21 +12,12 @@ from pixels import ART, CYAN, GOLD, INK, NEAREST, WHITE, disc, paste, star
 SIZE = (2304, 1536)
 MARGIN = (384, 256)
 STEP = 8
-TABLE = [
-    (810,1190),(1110,1190),(1410,1280),(1760,1260),(2010,1100),(2010,875),
-    (1800,759),(1632,610),(1736,401),(1622,245),(1360,250),(1160,420),
-    (955,434),(760,264),(486,232),(261,397),(270,603),(478,727),(548,872),
-    (412,1052),(504,1172),(644,1190),
-]
-BATH = [
-    (822,1175),(1100,1175),(1380,1020),(1570,1038),(1780,1156),(1964,1070),
-    (2028,802),(1960,522),(1750,316),(1505,297),(1344,460),(1355,675),
-    (1170,776),(970,687),(867,451),(686,301),(448,330),(278,544),
-    (270,825),(404,1067),(625,1174),
-]
+DATA = ART.parent / 'data'
+TRACKS = DATA / 'tracks'
+CATALOGUE = json.loads((DATA / 'circuits.json').read_text())
 
 
-def loop(points):
+def loop(points, smoothing=9):
     # Resample the closed Catmull-Rom spline by arc length, not by control index.
     a,b,c,d = (np.roll(np.array(points), i, axis=0) for i in (1,0,-1,-2))
     t = np.arange(0,1,.01).reshape(1,-1,1)
@@ -34,7 +25,7 @@ def loop(points):
     curve = sum(p*t**i for i,p in enumerate(parts)).reshape(-1,2)*.5
     sampled = resample(curve)
     # Round the tightest apexes so neither edge folds across itself.
-    weights = np.exp(-.5*(np.arange(-30,31)/9)**2)
+    weights = np.exp(-.5*(np.arange(-30,31)/smoothing)**2)
     rounded = sum(weight*np.roll(sampled,i-30,axis=0) for i,weight in enumerate(weights))
     return resample(rounded/weights.sum())
 
@@ -120,18 +111,19 @@ def chevron(d, centre, direction, length, radius, colour):
 
 
 class Course:
-    def __init__(self, bath):
-        self.bath = bath
-        self.name = 'bath' if bath else 'table'
-        self.rng = Random(8 if bath else 7)
-        self.path = loop(BATH if bath else TABLE)
+    def __init__(self, spec):
+        self.spec = spec
+        self.bath = spec['surface'] == 'water'
+        self.name = spec['id']
+        self.rng = Random(spec['seed'])
+        self.path = loop(spec['route'], spec.get('smoothing',9))
         self.n = len(self.path)
-        self.half = 88 if bath else 78
+        self.half = spec['width']
         self.fwd = np.roll(self.path,-1,axis=0)-np.roll(self.path,1,axis=0)
         self.fwd /= np.linalg.norm(self.fwd,axis=1)[:,None]
         self.right = self.fwd @ np.array([[0,1],[-1,0]])
         self.items = {'boosts': [], 'slicks': [], 'bumpers': []}
-        self.im = water(self.rng) if bath else wood(self.rng)
+        self.im = water(self.rng) if self.bath else wood(self.rng)
         self.d = ImageDraw.Draw(self.im)
 
     def lane(self, offset):
@@ -166,7 +158,7 @@ class Course:
                 d.line(pts,'#984030',11,joint='curve')
                 d.line(pts,WHITE,8,joint='curve')
                 for i in range(0,self.n,6):
-                    d.line(pts[i:i+4],'#ec4234',8,joint='curve')
+                    d.line(pts[i:i+4],self.spec.get('kerb','#ec4234'),8,joint='curve')
                 d.line([tuple(p) for p in self.lane((h-6)*side)],'#fff1b7',2)
                 for i in range(0,self.n,5):
                     d.line([tuple(self.spot(k,(h+9)*side)) for k in (i,i+2)],'#ffc570',2)
@@ -216,6 +208,36 @@ class Course:
         self.obstacle(props.toast(),1008,1354,63,-12,.75)
         for x,y,a in [(411,1310,13),(1212,886,-23),(1856,541,18)]:
             self.obstacle(props.toast(True),x,y,81,a)
+
+    def toast_rack(self):
+        for x,y,angle,scale in [(646,1026,4,.84),(834,373,2,.68),(1532,260,14,.9),
+                                (1824,266,-11,.72),(1218,1277,12,.78),(1994,1268,-16,.85)]:
+            self.obstacle(props.towel(blue=True),x,y,0,angle,scale)
+        for x,y,angle,scale in [(676,1033,5,1.0),(837,511,86,1.08),(1195,623,94,1.0),
+                                (1525,448,86,.92),(1853,745,-67,.82)]:
+            self.obstacle(props.toast_rack(),x,y,0,angle,scale)
+            a = np.radians(angle)
+            for u in (-81,0,81):
+                self.items['bumpers'].append([round(x+u*scale*cos(a)),round(y-u*scale*sin(a)),round(63*scale)])
+        for x,y,angle,scale in [(894,1006,-14,.74),(1203,1256,14,1.06),(1572,1033,9,.86),
+                                (2075,445,-15,.86),(1547,228,10,.90),(486,557,-12,.74)]:
+            self.obstacle(props.toast(True),x,y,round(78*scale),angle,scale)
+        self.obstacle(props.toast(),619,1361,46,5,.58)
+        for pic,x,y,r,a in [
+            (props.jam_jar,490,939,63,11),(props.berry,542,842,34,17),
+            (props.orange,809,1362,48,20),(props.berry,934,1352,35,26),
+            (props.coffee,1181,856,76,-28),(props.berry,1324,871,34,-16),
+            (props.berry,1324,1340,32,28),(props.jam_jar,1735,927,62,-19),
+            (props.breakfast,1821,259,117,12),(props.berry,1642,301,34,15),
+            (props.butter,1521,665,20,24),(props.jam_jar,1200,401,64,9),
+            (props.berry,807,704,34,-11),(props.coffee,857,235,74,18),
+            (props.orange,480,406,48,-19),(props.berry,514,703,32,10),
+            (props.orange,201,690,49,25),(props.berry,202,1155,34,15),
+            (props.pancakes,1950,1281,120,-15),(props.berry,1589,1363,34,29),
+        ]:
+            self.obstacle(pic(),x,y,r,a)
+        for x,y,angle in [(1077,1321,15),(2123,1250,-9),(189,914,-5)]:
+            self.obstacle(props.cutlery(False),x,y,0,angle,.78)
 
     def bathroom(self):
         for x,y,r,a,scale in [(654,998,74,6,1),(875,1340,64,12,.82),(1680,805,90,-23,1.2),
@@ -318,28 +340,22 @@ class Course:
         frame.paste(self.im,MARGIN,mask)
         frame.save(ART / (self.name+'.png'))
         data = {'path':self.path.round(2).tolist(), 'width':self.half, 'step':STEP, **self.items}
-        (ART / (self.name+'.json')).write_text(json.dumps(data,separators=(',',':'))+'\n')
+        TRACKS.mkdir(exist_ok=True)
+        (TRACKS / (self.name+'.json')).write_text(json.dumps(data,separators=(',',':'))+'\n')
 
     def bake(self):
         self.edges()
         self.scatter()
-        if self.bath:
-            self.bathroom()
-        else:
-            self.kitchen()
+        scenery = {'table': self.kitchen, 'bath': self.bathroom, 'toast': self.toast_rack}
+        scenery[self.name]()
         self.grid()
-        pads = [(.041,0),(.32,23),(.582,-21),(.845,15)]
-        traps = [(.122,39),(.26,-40),(.467,36),(.69,-36),(.913,46)]
-        if self.bath:
-            pads = [(.041,0),(.278,-18),(.507,16),(.803,-22)]
-            traps = [(.123,-42),(.236,43),(.39,-41),(.62,38),(.867,40)]
-        for t,off in pads:
+        for t,off in self.spec['boosts']:
             self.boost(round(self.n*t),off)
-        for t,off in traps:
+        for t,off in self.spec['slicks']:
             self.slick(round(self.n*t),off)
         self.finish()
 
 
 if __name__ == '__main__':
-    for is_bath in (False,True):
-        Course(is_bath).bake()
+    for entry in CATALOGUE:
+        Course(entry).bake()

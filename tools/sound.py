@@ -45,6 +45,10 @@ def fx():
         write(name, np.concatenate([tone(f,f,.99*duration,.25) for f in sequence]))
     write('boost',np.r_[tone(195,840,.18),tone(840,1670,.18,.25)])
     write('rescue',np.r_[tone(560,210,.28),tone(210,93,.17)])
+    t = times(.22)
+    pitch = 230 + 440*np.exp(-85*t) - 180*np.exp(-14*t)*np.sin(TAU*9*t)
+    phase = np.cumsum(pitch)/RATE
+    write('orange_hit', (np.sin(TAU*phase) + .28*pulse(phase*2,.35))*envelope(t,15))
     t = times(.5)
     noise = RNG.standard_normal(len(t))
     write('bump', (.35*noise+np.sin(TAU*(32*t-9*np.exp(-t*20))))*envelope(t,24))
@@ -114,3 +118,8 @@ if __name__ == '__main__':
         [10,None,7,5,2,None,5,7],[3,0,None,3,7,5,None,3],
         [7,9,12,None,10,None,9,7],[5,2,None,5,None,7,10,None],
         [8,None,5,3,None,0,3,None],[2,None,7,9,None,5,2,None]],65)
+    song('toast',154,[38,41,43,45,38,36,43,45,38,41,43,45,34,36,38,45],[
+        [0,7,None,5,3,None,0,3],[5,3,7,None,10,None,7,5],
+        [5,12,None,10,9,5,None,7],[9,None,7,4,2,None,None,7],
+        [12,7,None,12,10,7,5,3],[2,5,None,10,7,None,5,2],
+        [5,None,9,10,12,9,None,5],[7,4,7,None,9,None,4,2]],62)

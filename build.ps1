@@ -24,6 +24,8 @@ try {
     New-Item -ItemType Directory -Force -Path '..\build\web' | Out-Null
     Invoke-Godot --import
     Invoke-Godot --script res://tests/race_test.gd
+    Invoke-Godot --script res://tests/time_trial_test.gd
+    Invoke-Godot --script res://tests/controls_test.gd
     Invoke-Godot --export-release Windows
     Invoke-Godot --export-release Web
     Compress-Archive -Path '..\build\web\*' -DestinationPath '..\build\Pintsize-GP-Web.zip' -Force

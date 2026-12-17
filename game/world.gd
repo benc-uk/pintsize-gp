@@ -1,9 +1,9 @@
 extends Node2D
 
 const Race = preload("res://race.gd")
-const TABLE = preload("res://art/table.png")
-const BATH = preload("res://art/bath.png")
 const RACERS = preload("res://art/racers.png")
+const ORANGE = preload("res://art/rolling_orange.png")
+const ORANGE_SPRITE_RADIUS := 32.0
 const CENTRE := Vector2(320, 180)
 const MARGIN := Vector2(384, 256)
 
@@ -19,6 +19,7 @@ class Particle:
 
 
 var race: Race
+var surface: Texture2D
 var particles: Array[Particle] = []
 var camera: Vector2
 var lead: Vector2
@@ -28,6 +29,7 @@ var frame := 0
 
 func start(next: Race) -> void:
 	race = next
+	surface = load("res://art/%s.png" % race.circuit.info.id)
 	particles.clear()
 	lead = Vector2(49, -20)
 	camera = (race.player.pos + lead - CENTRE).round()
@@ -127,6 +129,57 @@ func _water_detail() -> void:
 			draw_arc(centre, 11 + i * 8, angle, angle + 2.1, 15, Color("a6f9ff"), 2)
 
 
+func _timing_gates() -> void:
+	var course := race.circuit
+	for sector in range(1, Race.TimeTrial.SECTORS):
+		var distance := course.length * sector / Race.TimeTrial.SECTORS
+		var pos := course.point(distance) - camera
+		if not Rect2(-110, -110, 860, 580).has_point(pos):
+			continue
+		draw_set_transform(pos, course.forward(distance).angle())
+		for i in range(-int(course.half_width)+5, int(course.half_width)-5, 10):
+			draw_rect(Rect2(-2,i,4,6), Color("11204f"))
+			draw_rect(Rect2(-1,i,2,6), Color("9effff"))
+		for side in [-1, 1]:
+			var y: float = course.half_width * side
+			draw_rect(Rect2(-10,y-8,20,16), Color("11204f"))
+			for i in range(sector):
+				draw_rect(Rect2(1-sector*3+i*6,y-5,4,10), Color("69f5fd"))
+		draw_set_transform(Vector2.ZERO)
+
+
+func _ghost() -> void:
+	var frame_pose := race.trial.best.pose_at(race.trial.elapsed)
+	var pos := (Vector2(frame_pose.x, frame_pose.y) - camera).round()
+	if not Rect2(-35, -35, 710, 430).has_point(pos):
+		return
+	draw_set_transform(pos, snappedf(frame_pose.z, TAU / 96))
+	var sprite := Rect2(40, 40 if race.circuit.boat else 0, 40, 40)
+	var rect := Rect2(-20, -20, 40, 40)
+	draw_texture_rect_region(RACERS, rect.grow(2), sprite, Color(0.5, 4.0, 4.0, 0.35))
+	draw_texture_rect_region(RACERS, rect, sprite, Color(0.65, 1.8, 1.3, 0.65))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _rolling_orange(fruit: Race.RollingOrange) -> void:
+	var pos := (fruit.pos - camera).round()
+	var size := ORANGE.get_height()
+	var half := size * 0.5 * fruit.RADIUS / ORANGE_SPRITE_RADIUS
+	if not Rect2(Vector2.ZERO, CENTRE * 2).grow(half + 8).has_point(pos):
+		return
+	# Travel sets the rotation, so the peel slows down and rolls back with the fruit.
+	var count := ORANGE.get_width() / size
+	var index := posmod(roundi(fruit.offset * count / (TAU * fruit.RADIUS)), count)
+	var src := Rect2(index * size, 0, size, size)
+	var dest := Rect2(-half, -half, half * 2, half * 2)
+	var angle := fruit.axis.angle() - PI / 2
+	draw_set_transform(pos + Vector2(5, 8), angle)
+	draw_texture_rect_region(ORANGE, dest, src, Color("69243188"))
+	draw_set_transform(pos, angle)
+	draw_texture_rect_region(ORANGE, dest, src)
+	draw_set_transform(Vector2.ZERO)
+
+
 func _vehicle(car: Race.Racer) -> void:
 	if car.finish > 0 and car != race.player:
 		return
@@ -141,7 +194,7 @@ func _vehicle(car: Race.Racer) -> void:
 	var tint := Color.WHITE
 	if car.ghost > 0 and frame % 8 < 4:
 		tint.a = 0.47
-	var sprite := Rect2(car.id * 40, 40 if race.circuit.water else 0, 40, 40)
+	var sprite := Rect2(car.id * 40, 40 if race.circuit.boat else 0, 40, 40)
 	var rect := Rect2(-20, -20, 40, 40)
 	draw_set_transform(pos + Vector2(3, 4), angle, size)
 	draw_texture_rect_region(RACERS, rect, sprite, Color("1c123880"))
@@ -167,9 +220,11 @@ func _vehicle(car: Race.Racer) -> void:
 func _draw() -> void:
 	if not race:
 		return
-	draw_texture(BATH if race.circuit.water else TABLE, -camera - MARGIN)
+	draw_texture(surface, -camera - MARGIN)
 	if race.circuit.water:
 		_water_detail()
+	if race.trial:
+		_timing_gates()
 	for pad in race.circuit.boosts:
 		var progress := fposmod(time * 1.9, 1.0)
 		for side in [-1, 1]:
@@ -183,5 +238,9 @@ func _draw() -> void:
 			draw_rect(Rect2(at, Vector2.ONE * p.size), colour)
 		else:
 			draw_line(at, at + p.streak, colour, p.size)
+	if race.trial and race.trial.ghost_visible():
+		_ghost()
 	for i in range(race.cars.size() - 1, -1, -1):
 		_vehicle(race.cars[i])
+	for fruit in race.oranges:
+		_rolling_orange(fruit)

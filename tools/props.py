@@ -4,7 +4,7 @@ from random import Random
 
 from PIL import Image, ImageDraw
 
-from pixels import CYAN, GOLD, INK, WHITE, disc, paste, star
+from pixels import CYAN, GOLD, INK, NEAREST, WHITE, disc, paste, star
 
 
 def canvas(w, h=None):
@@ -127,6 +127,52 @@ def toast(jam=False):
     else:
         blob(d,rng,79,83,45,36,['#e99827','#ffb62a','#ffcb30'])
         paste(im,butter(),80,80,22)
+    return im
+
+
+def toast_rack():
+    im,d = canvas(268,158)
+    silver,steel = '#c7e1f0','#607491'
+    for x in (17,241):
+        for y in (36,133):
+            disc(d,x,y,9,steel,INK,2)
+            disc(d,x-2,y-2,4,WHITE)
+    d.rounded_rectangle((6,23,259,142),15,steel,INK,3)
+    d.rounded_rectangle((10,24,255,136),13,silver,WHITE,3)
+    d.rounded_rectangle((17,32,248,127),10,'#373052',steel,3)
+    bread = toast().resize((72,115),NEAREST)
+    for i,x in enumerate(range(16,255,46)):
+        if i < 5:
+            d.rounded_rectangle((x,13,x+58,126),12,'#703533',INK,2)
+            d.rounded_rectangle((x+2,12,x+58,118),10,'#cc6321','#923319',2)
+            paste(im,bread,x+30,64+i%2*5,4-i%3*3)
+        d.rounded_rectangle((x-7,30,x+6,134),7,steel,INK,2)
+        d.rounded_rectangle((x-5,25,x+4,130),5,silver,'#34375e',2)
+        d.line((x-2,29,x-2,114),WHITE,2)
+        disc(d,x,129,4,WHITE,steel)
+    d.rounded_rectangle((116,1,146,153),14,None,INK,7)
+    d.rounded_rectangle((116,1,146,153),14,None,silver,5)
+    d.line((117,15,117,135),WHITE,2)
+    for x,y in [(16,41),(82,135),(146,36),(200,92),(246,119)]:
+        star(d,x,y,7,'white')
+    return im
+
+
+def jam_jar():
+    im,d = canvas(132)
+    for radius,colour in [(65,INK),(63,'#8b2240'),(60,'#ff6581'),(56,'#acdef2'),
+                          (53,'#f4fffa'),(49,'#65375e'),(46,'#84123f'),(41,'#c91c52')]:
+        disc(d,66,66,radius,colour)
+    d.ellipse((33,30,88,88),'#ef3455')
+    rng = Random(24)
+    for _ in range(42):
+        a,r = rng.random()*tau,rng.randrange(36)
+        x,y = 66+cos(a)*r,66+sin(a)*r
+        d.line((x,y,x+1,y+2),rng.choice(['#ffcd81','#90113f','#ff7963']),2)
+    for r,angle,size,col in [(60,207,56,'white'),(55,32,74,'#7fb5d1'),
+                             (36,183,64,'#ff877e'),(34,198,38,WHITE),(37,14,66,'#980e43')]:
+        d.arc((66-r,66-r,66+r,66+r),angle,angle+size,col,4)
+    star(d,99,23,6,'white')
     return im
 
 

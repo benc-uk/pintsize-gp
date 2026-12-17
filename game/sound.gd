@@ -23,10 +23,10 @@ func _loop(voice: AudioStreamPlayer, clip: String) -> void:
 	voice.play()
 
 
-func theme(name: String) -> void:
+func theme(name: String, engine_clip := "") -> void:
 	motor.stop()
-	if name != "menu":
-		_loop(motor, "propeller" if name == "bath" else "motor")
+	if not engine_clip.is_empty():
+		_loop(motor, engine_clip)
 		motor.volume_db = -30
 	_loop(music, name)
 	music.volume_db = -15 if name == "menu" else -18
