@@ -21,4 +21,4 @@ Pintsize GP is a Godot 4.7.2 top-down racer for Windows x64 and desktop browsers
 - Run the [relevant headless tests](docs/development.md#automated-checks). For a complete build use `.\build.ps1` from the repository root. If the Windows game is open, leave it running and report the lock rather than creating another launcher.
 - Check input and rendering changes in the native game and web export. Distinguish simulated controller checks from physical playtesting.
 - Update the README for player-facing changes, the development guide for changes to tools or data, and the roadmap for work actually completed. Keep the quoted original brief intact.
-- Do not commit `build\`, `game\.godot\`, test profiles or temporary captures. A push to `main` does not publish a game. Only [create a release](README.md#publish-a-new-version) when requested.
+- Do not commit `build\`, `game\.godot\`, test profiles or temporary captures. Pushing game or build changes to `main` updates the [latest web build](https://code.benco.io/pintsize-gp/latest/) via Pages. Only [create a tagged release](README.md#publish-a-new-version) when requested.

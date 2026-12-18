@@ -1,4 +1,7 @@
-param([string] $Godot)
+param(
+    [string] $Godot,
+    [switch] $WebOnly
+)
 
 $ErrorActionPreference = 'Stop'
 if (-not $Godot) {
@@ -26,10 +29,12 @@ try {
     Invoke-Godot --script res://tests/race_test.gd
     Invoke-Godot --script res://tests/time_trial_test.gd
     Invoke-Godot --script res://tests/controls_test.gd
-    Invoke-Godot --export-release Windows
+    if (-not $WebOnly) {
+        Invoke-Godot --export-release Windows
+        Compress-Archive -LiteralPath '..\build\Pintsize GP.exe' -DestinationPath '..\build\Pintsize-GP-Windows-x64.zip' -Force
+    }
     Invoke-Godot --export-release Web
     Compress-Archive -Path '..\build\web\*' -DestinationPath '..\build\Pintsize-GP-Web.zip' -Force
-    Compress-Archive -LiteralPath '..\build\Pintsize GP.exe' -DestinationPath '..\build\Pintsize-GP-Windows-x64.zip' -Force
 } finally {
     Pop-Location
 }

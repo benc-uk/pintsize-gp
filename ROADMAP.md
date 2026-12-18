@@ -5,8 +5,8 @@
 | Status | Scope |
 | --- | --- |
 | Original release | [v1.0.0](https://github.com/benc-uk/pintsize-gp/releases/tag/v1.0.0): Crumb Circuit and Bathtub Blitz, single-player racing, keyboard and mouse. |
-| On `main` | Quick Race, Time Trial, joypad support and Toast Rack Twist. All three circuits are open in both modes. |
-| Before the next release | [Playtest a physical joypad](docs/development.md#playtest-checklist) on Windows and in a desktop browser. Simulated input covers the controls but not how they feel. |
+| [Latest web build](https://code.benco.io/pintsize-gp/latest/) from `main` | Quick Race, Time Trial, joypad support and Toast Rack Twist. All three circuits are open in both modes. |
+| Before the next tagged release | [Playtest a physical joypad](docs/development.md#playtest-checklist) on Windows and in a desktop browser. Simulated input covers the controls but not how they feel. |
 | First championship | Four circuits, three rival drivers, three difficulty classes. |
 
 This is the proposed order of work, not a release calendar. Keep every circuit available in Quick Race on Windows and desktop browsers.
@@ -91,4 +91,4 @@ Leave online multiplayer, a public track editor and a 24-circuit campaign until 
 
 ## Keep the experiment playable
 
-Develop on `main`. Leave the [`single-prompt` snapshot](https://github.com/benc-uk/pintsize-gp/tree/single-prompt), `v1.0.0` downloads and [original play link](https://code.benco.io/pintsize-gp/) untouched. For each stable release, [publish both ZIPs](README.md#publish-a-new-version) and check that [Play latest](https://code.benco.io/pintsize-gp/latest/) serves the new game while the original still runs.
+Develop on `main`. [Play latest](https://code.benco.io/pintsize-gp/latest/) follows successful web builds from that branch. Leave the [`single-prompt` snapshot](https://github.com/benc-uk/pintsize-gp/tree/single-prompt), `v1.0.0` downloads and [original play link](https://code.benco.io/pintsize-gp/) untouched. For a stable release, [publish both ZIPs](README.md#publish-a-new-version) separately.

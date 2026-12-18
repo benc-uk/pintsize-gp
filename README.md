@@ -2,14 +2,14 @@
 
 A single-player, top-down racer for Windows and desktop browsers. Drive a toy 4x4 through breakfast or race a powerboat round the bath. Pintsize GP started as a [one-prompt AI experiment](#the-experiment).
 
-| Edition | Browser | Windows (64-bit) | Self-hosting |
-| --- | --- | --- | --- |
-| [Single-prompt original (v1.0.0)](https://github.com/benc-uk/pintsize-gp/tree/single-prompt) | [Play original](https://code.benco.io/pintsize-gp/) | [Windows ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Windows-x64.zip) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Web.zip) |
-| [Latest stable release](https://github.com/benc-uk/pintsize-gp/releases/latest) | [Play latest](https://code.benco.io/pintsize-gp/latest/) | [Windows ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Web.zip) |
+| Edition | Browser | Self-hosting |
+| --- | --- | --- |
+| Latest web build from `main` | **[Play latest](https://code.benco.io/pintsize-gp/latest/)** | [Web ZIP](https://code.benco.io/pintsize-gp/latest/Pintsize-GP-Web.zip) |
+| [Single-prompt original (v1.0.0)](https://github.com/benc-uk/pintsize-gp/tree/single-prompt) | [Play original](https://code.benco.io/pintsize-gp/) | [Web ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Web.zip) |
 
-**Playing v1.0.0?** It opens straight on the two original circuits. Steer with Left/Right, accelerate with Up and brake with Down. The [`single-prompt` tag](https://github.com/benc-uk/pintsize-gp/tree/single-prompt) preserves that game and its write-up.
+**Windows (64-bit):** [Latest stable ZIP](https://github.com/benc-uk/pintsize-gp/releases/latest/download/Pintsize-GP-Windows-x64.zip) | [Original v1.0.0 ZIP](https://github.com/benc-uk/pintsize-gp/releases/download/v1.0.0/Pintsize-GP-Windows-x64.zip). [Tagged releases](https://github.com/benc-uk/pintsize-gp/releases) can lag behind the web build.
 
-**Playing from `main`?** [Run the project in Godot](#run-and-build) for the mode menu, joypad support, Time Trial and a third circuit. The links above point to releases, not the latest commit.
+**Play latest** opens the Quick Race, Time Trial and Controls menu. **Play original** opens straight on the two original circuits. In that version, steer with Left/Right, accelerate with Up and brake with Down.
 
 ## Circuits on main
 
@@ -105,6 +105,6 @@ Edit the [circuit catalogue](game/data/circuits.json), not the generated layouts
 
 Build the commit you want to release with `.\build.ps1`. Create a new GitHub release with a new version tag such as `v1.1.0`. Attach `build\Pintsize-GP-Windows-x64.zip` and `build\Pintsize-GP-Web.zip` before publishing it as the latest stable release.
 
-The [Pages workflow](.github/workflows/pages.yml) publishes both editions together. It checks the original v1.0.0 ZIP against its SHA-256 hash and extracts it at the original address. Only `/latest/` follows the latest stable web ZIP. Neither edition is rebuilt by Pages. To republish without a new release, run the workflow manually from `main`.
+The [Pages workflow](.github/workflows/pages.yml) updates `/latest/` independently of releases. Changes to `game/`, `build.ps1` or the workflow on `main` trigger a tested web export. The root always serves the checksum-verified v1.0.0 ZIP. See the [deployed commit](https://code.benco.io/pintsize-gp/latest/commit.txt) or run the workflow manually from `main` to republish.
 
 Made with [Godot Engine](https://godotengine.org/). [Engine and third-party licences](https://godotengine.org/license/).

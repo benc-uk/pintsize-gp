@@ -18,7 +18,7 @@ The script finds `godot` on `PATH`, then looks for a Godot 4 console executable 
 .\build.ps1 -Godot 'C:\Apps\godot\Godot_v4.7.2-stable_win64_console.exe'
 ```
 
-It imports the project, runs the three suites below and exports both targets. Close `build\Pintsize GP.exe` before rebuilding it. An open copy can prevent Godot from replacing the executable.
+It imports the project, runs the three suites below and exports both targets. Close `build\Pintsize GP.exe` before rebuilding it. For a browser-only build, `.\build.ps1 -WebOnly` runs the same tests without touching the Windows executable or ZIP.
 
 | Output | Use |
 | --- | --- |
@@ -27,6 +27,12 @@ It imports the project, runs the three suites below and exports both targets. Cl
 | `build\Pintsize-GP-Windows-x64.zip` and `build\Pintsize-GP-Web.zip` | The two [release assets](../README.md#publish-a-new-version). Keep their names stable. |
 
 For other web hosts, serve the extracted web ZIP over HTTP or HTTPS with `.wasm` mapped to `application/wasm`. Opening `index.html` from disk won't work. The [web shell](../game/shell.html) uses relative paths so the same files work at both Pages addresses.
+
+## Web publication
+
+The [Pages workflow](../.github/workflows/pages.yml) runs when `game/`, `build.ps1` or the workflow changes on `main`. It uses `-WebOnly` with the official Godot Linux editor and single-threaded web template. When changing Godot versions, update the version, cache key inputs and archive checksums together.
+
+The workflow assembles the verified v1.0.0 release at the root and the fresh export under `/latest/`. It rejects identical game packs. [commit.txt](https://code.benco.io/pintsize-gp/latest/commit.txt) identifies the source revision of the live game, which can predate documentation-only commits. To redeploy, run **Publish both editions to Pages** from `main`. No new GitHub release is needed.
 
 ## Where to make changes
 
